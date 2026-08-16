@@ -3,8 +3,8 @@
 /**
  * AI-written read on the current view.
  *
- * Posts the visible daily rows to /api/insight, which asks Claude for 2-3
- * sentences on the most notable trend or anomaly.
+ * Posts the visible daily rows to /api/insight, which asks whichever LLM
+ * provider is configured for 2-3 sentences on the most notable trend or anomaly.
  *
  * Cost behaviour: the insight is generated automatically on first load, but a
  * filter change does NOT silently fire another model call — it marks the card
@@ -97,7 +97,12 @@ export default function AiInsightCard({ daily = [], filters = {}, dataLoading })
 
       const payload = await response.json();
       setInsight(payload.insight);
-      setMeta({ source: payload.source, note: payload.note, model: payload.model });
+      setMeta({
+        source: payload.source,
+        provider: payload.provider,
+        note: payload.note,
+        model: payload.model,
+      });
       setState('ready');
       generatedFor.current = signature;
     } catch (error) {
@@ -145,7 +150,11 @@ export default function AiInsightCard({ daily = [], filters = {}, dataLoading })
               AI Insight
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              {isFallback ? 'Computed summary' : 'Written by Claude'}
+              {isFallback
+                ? 'Computed summary'
+                : meta?.provider
+                  ? `Written by ${meta.provider}`
+                  : 'AI-written'}
             </p>
           </div>
         </div>
