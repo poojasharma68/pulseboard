@@ -1,0 +1,17 @@
+# Normalise line endings.
+#
+# You develop on Windows (CRLF) but Vercel builds on Linux (LF). Without this,
+# every file Git touches shows up as fully rewritten in diffs, and tooling that
+# is picky about line endings can behave differently locally vs in CI.
+# `text=auto eol=lf` stores everything as LF in the repository while leaving
+# your working copy alone.
+* text=auto eol=lf
+
+# Binary assets — never line-ending converted, never diffed as text.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.pdf  binary
+*.ico  binary
