@@ -44,6 +44,7 @@ Guidelines:
 - Describe what the data shows. Do not invent causes, campaigns, or outside events that the numbers cannot establish; if you suggest a possible explanation, mark it as a hypothesis.
 - If a filter is applied, the numbers describe that slice only — say so when it matters.
 - Write plain prose for a product-minded reader. No headings, no bullet points, no preamble, no markdown.
+- If a page filter is active, the numbers describe that single page. Name the page and write about it specifically rather than about the site as a whole.
 - Respond with the insight text only.`;
 
 // ---------------------------------------------------------------------------
@@ -115,6 +116,9 @@ function summarise(rows) {
 
 function describeFilters(filters = {}) {
   const parts = [];
+  // Page first — when a drill-down is active it's the dominant context, and
+  // the insight should read as being about that page.
+  if (filters.path) parts.push(`page = ${filters.path}`);
   if (filters.device) parts.push(`device = ${filters.device}`);
   if (filters.city) parts.push(`city = ${filters.city}`);
   if (filters.source) parts.push(`source = ${filters.source}`);

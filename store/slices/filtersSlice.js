@@ -22,6 +22,9 @@ const initialState = {
   device: '',
   city: '',
   source: '',
+  /** Page URL to drill into, e.g. '/courses/mba'. Named `path`, not `page`,
+   *  because `page` below is the events-table page number. */
+  path: '',
   eventType: '',
 
   // Events-table pagination.
@@ -87,6 +90,14 @@ const filtersSlice = createSlice({
       state.source = action.payload ?? '';
       resetPage(state);
     },
+
+    /** Drill into one page. Dispatching the page that's already active clears
+     *  it, so clicking the highlighted row in Top pages toggles back out. */
+    setPath: (state, action) => {
+      const next = action.payload ?? '';
+      state.path = state.path === next ? '' : next;
+      resetPage(state);
+    },
     setEventType: (state, action) => {
       state.eventType = action.payload ?? '';
       resetPage(state);
@@ -110,6 +121,7 @@ export const {
   setDevice,
   setCity,
   setSource,
+  setPath,
   setEventType,
   setPage,
   setPageSize,
@@ -123,8 +135,8 @@ export const selectFilters = (state) => state.filters;
 /** True when anything other than the default view is active — drives the
  *  visibility of the "Clear filters" button. */
 export const selectHasActiveFilters = (state) => {
-  const { from, to, device, city, source, eventType } = state.filters;
-  return Boolean(from || to || device || city || source || eventType);
+  const { from, to, device, city, source, path, eventType } = state.filters;
+  return Boolean(from || to || device || city || source || path || eventType);
 };
 
 /**
@@ -132,7 +144,8 @@ export const selectHasActiveFilters = (state) => {
  * omitted entirely so the API sees an absent param rather than an empty one.
  */
 export const selectQueryString = (state) => {
-  const { from, to, device, city, source, eventType, page, pageSize } = state.filters;
+  const { from, to, device, city, source, path, eventType, page, pageSize } =
+    state.filters;
   const params = new URLSearchParams();
 
   if (from) params.set('from', from);
@@ -140,6 +153,7 @@ export const selectQueryString = (state) => {
   if (device) params.set('device', device);
   if (city) params.set('city', city);
   if (source) params.set('source', source);
+  if (path) params.set('path', path);
   if (eventType) params.set('eventType', eventType);
   params.set('page', String(page));
   params.set('pageSize', String(pageSize));

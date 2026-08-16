@@ -68,6 +68,13 @@ function parseCity(value) {
   return trimmed && trimmed.length <= 80 ? trimmed : undefined;
 }
 
+/** Page paths are matched exactly, so they just need to look like a path. */
+function parsePath(value) {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  return trimmed.startsWith('/') && trimmed.length <= 200 ? trimmed : undefined;
+}
+
 function parseInteger(value, fallback, { min, max }) {
   const parsed = Number.parseInt(value ?? '', 10);
   if (!Number.isFinite(parsed)) return fallback;
@@ -89,6 +96,9 @@ export async function GET(request) {
     device: parseEnum(searchParams.get('device'), DEVICES),
     city: parseCity(searchParams.get('city')),
     source: parseEnum(searchParams.get('source'), SOURCES),
+    // `path` is the page URL. Named to avoid colliding with `page`, which is
+    // the events-table page number.
+    path: parsePath(searchParams.get('path')),
     eventType: parseEnum(searchParams.get('eventType'), EVENT_TYPES),
   };
 
@@ -113,9 +123,16 @@ export async function GET(request) {
      */
     const { eventType, ...metricFilters } = filters;
 
-    // The pre-aggregated daily_summary table has no device/city/source columns,
-    // so it can only serve the unfiltered view. Any dimension filter falls back
-    // to aggregating `events` directly — same output shape either way.
+    /**
+     * Top pages deliberately ignores `path` as well. When you drill into a
+     * single page, this list is the navigation back out — filtering it would
+     * collapse it to the row you just clicked and strand you there.
+     */
+    const { path, ...navFilters } = metricFilters;
+
+    // The pre-aggregated daily_summary table has no device/city/source/page
+    // columns, so it can only serve the unfiltered view. Any dimension filter
+    // falls back to aggregating `events` directly — same shape either way.
     const usePreAggregated = !hasDimensionFilter(metricFilters);
 
     const [overview, daily, topPages, sourceBreakdown, events, facets, bounds] =
@@ -124,7 +141,10 @@ export async function GET(request) {
         usePreAggregated
           ? getDailySummaryRange(metricFilters)
           : getDailySeriesFromEvents(metricFilters),
-        getTopPages(metricFilters, 5),
+        // Navigation list: every page, so you can switch between them.
+        getTopPages(navFilters, 5),
+        // Scoped: "where does traffic to THIS page come from?" is the useful
+        // question once you've drilled in.
         getSourceBreakdown(metricFilters),
         // The log alone honours every filter, eventType included.
         getEventsPage(filters, pagination),

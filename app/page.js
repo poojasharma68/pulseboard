@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import AiInsightCard from '@/components/dashboard/AiInsightCard';
 import EngagementChart from '@/components/dashboard/EngagementChart';
@@ -21,19 +21,29 @@ import EventsTable from '@/components/dashboard/EventsTable';
 import FilterBar from '@/components/dashboard/FilterBar';
 import SummaryCards from '@/components/dashboard/SummaryCards';
 import { formatCompact, formatNumber, humanise } from '@/lib/format';
-import { selectFilters, selectQueryString } from '@/store/slices/filtersSlice';
+import { selectFilters, selectQueryString, setPath } from '@/store/slices/filtersSlice';
 
 const SERIES_1 = '#2a78d6';
 
 /** Horizontal bar row used by both breakdown panels. One hue throughout: the
- *  category is already named in the label, so colour would encode nothing. */
-function BarRow({ label, value, max, secondary }) {
+ *  category is already named in the label, so colour would encode nothing.
+ *
+ *  When `onSelect` is passed the whole row becomes a button — that's how the
+ *  Top pages panel doubles as page-level navigation. */
+function BarRow({ label, value, max, secondary, onSelect, active }) {
   const width = max > 0 ? Math.max(2, (value / max) * 100) : 0;
 
-  return (
-    <li className="group">
+  const body = (
+    <>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-sm text-[var(--text-primary)]" title={label}>
+        <span
+          className={`truncate text-sm ${
+            active
+              ? 'font-semibold text-[var(--series-1)]'
+              : 'text-[var(--text-primary)]'
+          }`}
+          title={label}
+        >
           {label}
         </span>
         <span className="tabular shrink-0 text-sm font-medium text-[var(--text-primary)]">
@@ -45,7 +55,11 @@ function BarRow({ label, value, max, secondary }) {
         <div className="h-1.5 flex-1 overflow-hidden rounded-l-[1px] bg-[var(--surface-2)]">
           <div
             className="h-full rounded-r-[4px] transition-[width] duration-300"
-            style={{ width: `${width}%`, backgroundColor: SERIES_1 }}
+            style={{
+              width: `${width}%`,
+              backgroundColor: SERIES_1,
+              opacity: active ? 1 : 0.85,
+            }}
           />
         </div>
         {secondary && (
@@ -54,6 +68,24 @@ function BarRow({ label, value, max, secondary }) {
           </span>
         )}
       </div>
+    </>
+  );
+
+  if (!onSelect) return <li>{body}</li>;
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={active}
+        title={active ? `Clear filter on ${label}` : `View analytics for ${label}`}
+        className={`w-full rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--series-1)]/40 ${
+          active ? 'bg-[var(--series-1)]/8' : ''
+        }`}
+      >
+        {body}
+      </button>
     </li>
   );
 }
@@ -115,6 +147,7 @@ npm run db:seed`}
 }
 
 export default function DashboardPage() {
+  const dispatch = useDispatch();
   const queryString = useSelector(selectQueryString);
   const filters = useSelector(selectFilters);
 
@@ -161,6 +194,8 @@ export default function DashboardPage() {
     label: row.page,
     value: row.views,
     secondary: `${formatCompact(row.uniqueUsers)} users`,
+    active: filters.path === row.page,
+    onSelect: () => dispatch(setPath(row.page)),
   }));
 
   const sourceItems = (data?.sourceBreakdown ?? []).map((row) => ({
@@ -215,6 +250,31 @@ export default function DashboardPage() {
               dateBounds={data?.meta?.dateBounds}
               loading={loading}
             />
+
+            {/* Drill-down banner. Everything below scopes to one page, so say
+                so unmistakably — otherwise the KPIs look like they've silently
+                collapsed. */}
+            {filters.path && (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--series-1)]/30 bg-[var(--series-1)]/8 px-4 py-3">
+                <span className="text-xs font-medium uppercase tracking-wide text-[var(--series-1)]">
+                  Viewing page
+                </span>
+                <code className="rounded bg-[var(--surface-1)] px-2 py-0.5 text-sm font-semibold text-[var(--text-primary)]">
+                  {filters.path}
+                </code>
+                <span className="text-xs text-[var(--text-secondary)]">
+                  Metrics, chart, sources and event log below are scoped to this
+                  page.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => dispatch(setPath(''))}
+                  className="ml-auto rounded-lg border border-[var(--border)] bg-[var(--surface-1)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  Back to all pages
+                </button>
+              </div>
+            )}
 
             <SummaryCards overview={data?.overview} daily={daily} loading={loading} />
 
