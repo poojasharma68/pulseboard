@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+/**
+ * PulseBoard design tokens.
+ *
+ * Colours are the validated data-viz reference palette. The two series hues
+ * (blue #2a78d6, orange #eb6834) were checked with the palette validator
+ * against the #fcfcfb chart surface and pass the lightness band, chroma floor,
+ * CVD separation (ΔE 24.7 protan), normal-vision floor (ΔE 33.6) and 3:1
+ * contrast checks.
+ *
+ * This is a deliberately single-look (light) design rather than an automatic
+ * dark-mode flip — see README.md → Design notes.
+ */
+
+:root {
+  /* Surfaces */
+  --page-plane: #f9f9f7;
+  --surface-1: #fcfcfb;
+  --surface-2: #f4f3ef;
+
+  /* Ink */
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+
+  /* Chart chrome */
+  --gridline: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+
+  /* Categorical series (validated) */
+  --series-1: #2a78d6; /* page views */
+  --series-2: #eb6834; /* engagement rate */
+
+  /* Status */
+  --good: #006300;
+  --critical: #d03b3b;
+  --warning: #fab219;
+}
+
+html {
+  background-color: var(--page-plane);
+}
+
+body {
+  background-color: var(--page-plane);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Columns that must align vertically get tabular figures. Large standalone
+   numbers keep proportional figures, which read better at display sizes. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts paints its own focus outline on the wrapper; suppress it so the
+   crosshair is the only hover affordance. */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* Respect reduced-motion for the skeleton pulse and chart animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

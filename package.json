@@ -1,0 +1,33 @@
+{
+  "name": "pulseboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PulseBoard - a web analytics dashboard for a fictional ed-tech platform (synthetic data)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "generate:data": "node scripts/generate-data.js",
+    "db:migrate": "node db/migrate.js",
+    "db:seed": "node db/seed.js",
+    "db:setup": "npm run generate:data && npm run db:migrate && npm run db:seed"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
+    "@reduxjs/toolkit": "^2.12.0",
+    "next": "^16.3.1",
+    "pg": "^8.23.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-redux": "^9.3.0",
+    "recharts": "^3.10.1"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "dotenv": "^17.4.2",
+    "postcss": "^8.5.26",
+    "tailwindcss": "^4.3.3"
+  }
+}
