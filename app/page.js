@@ -240,7 +240,8 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      {/* pb-12 replaces the breathing room the footer used to provide. */}
+      <main className="mx-auto max-w-[1400px] space-y-5 px-4 pt-6 pb-12 sm:px-6 lg:px-8">
         {error ? (
           <SetupError message={error} />
         ) : (
@@ -315,23 +316,6 @@ export default function DashboardPage() {
         )}
       </main>
 
-      <footer className="mt-4 border-t border-[var(--border)] bg-[var(--surface-1)]">
-        <div className="mx-auto max-w-[1400px] px-4 py-5 text-xs text-[var(--text-muted)] sm:px-6 lg:px-8">
-          <p>
-            PulseBoard — Next.js + PostgreSQL (raw SQL via <code>pg</code>) + Redux
-            Toolkit + Recharts, with insights from the Claude API.
-          </p>
-          <p className="mt-1">
-            Synthetic dataset generated with Faker.js
-            {data?.meta?.dailySource && (
-              <>
-                {' · '}daily series served from{' '}
-                <code>{data.meta.dailySource}</code>
-              </>
-            )}
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }
